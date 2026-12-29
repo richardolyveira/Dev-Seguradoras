@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle de Devoluções · HDI + Yelum</title>
+<style>
+:root {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --text: #1a2332;
+  --muted: #5f6b7a;
+  --border: #d8dee6;
+  --primary: #1F6B4A;
+  --primary-dark: #17553a;
+  --accent: #E67E22;
+  --accent-hover: #d35400;
+  --danger: #c0392b;
+  --success: #27ae60;
+  --warning: #f39c12;
+  --info: #3498db;
+  --shadow: 0 2px 8px rgba(0,0,0,.06);
+  --radius: 10px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1318;
+    --card: #1a212b;
+    --text: #e8edf4;
+    --muted: #93a0b0;
+    --border: #2c3542;
+    --shadow: 0 2px 10px rgba(0,0,0,.35);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+header, main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px 20px;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  box-shadow: var(--shadow);
+}
+header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header h1 span {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: .85rem;
+}
+#info { color: var(--muted); font-size: .8rem; }
+
+/* ===== Abas ===== */
+.abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0 14px;
+}
+.abas button {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: .15s;
+}
+.abas button:hover { border-color: var(--primary); }
+.abas button.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* ===== Cards de filtro ===== */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: .15s;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--border);
+}
+.card:hover { transform: translateY(-1px); }
+.card.on { border-left-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--card)); }
+.card b {
+  display: block;
+  font-size: 1.55rem;
+  font-weight: 700;
+  margin: 2px 0;
+}
+.card small { color: var(--muted); font-size: .8rem; }
+.card[data-f="Atrasadas"] { border-left-color: var(--danger); }
+.card[data-f="Para hoje"] { border-left-color: var(--warning); }
+.card[data-f="Sem contato"] { border-left-color: var(--info); }
+.card[data-f="Aguardando decisão"] { border-left-color: var(--accent); }
+
+/* ===== Barra de ações ===== */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  align-items: center;
+}
+input, select, textarea, button {
+  font: inherit;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--primary) 40%, transparent);
+  border-color: var(--primary);
+}
+button { cursor: pointer; transition: .15s; }
+button:hover { filter: brightness(1.05); }
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.btn-accent:hover { background: var(--accent-hover); }
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+}
+.btn-danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+}
+.btn-danger:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+
+#q { min-width: 220px; flex: 1; }
+
+/* ===== Tabela ===== */
+.wrap {
+  overflow-x: auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+th, td {
+  padding: 11px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+th {
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+  font-weight: 600;
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--muted);
+  position: sticky;
+  top: 0;
+}
+tbody tr {
+  cursor: pointer;
+  transition: background .12s;
+}
+tbody tr:hover { background: color-mix(in srgb, var(--primary) 6%, transparent); }
+tbody tr:last-child td { border-bottom: none; }
+
+/* ===== Tags / Badges ===== */
+.tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 12px;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.tag.r { background: #fde8e8; color: #9b1c1c; }
+.tag.y { background: #fef3c7; color: #92400e; }
+.tag.g { background: #d1fae5; color: #065f46; }
+.tag.b { background: #dbeafe; color: #1e40af; }
+.tag.gray { background: #e5e7eb; color: #374151; }
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.st-aguardando-contato { background: #fef3c7; color: #92400e; }
+.st-contato-realizado { background: #dbeafe; color: #1e40af; }
+.st-aguardando-decisao { background: #ffedd5; color: #9a3412; }
+.st-aguardando-nf { background: #e0e7ff; color: #3730a3; }
+.st-aguardando-acao-financeira { background: #fce7f3; color: #9d174d; }
+.st-reativada { background: #d1fae5; color: #065f46; }
+.st-perdida { background: #e5e7eb; color: #4b5563; }
+.st-finalizado { background: #d1fae5; color: #065f46; }
+.st-cancelado { background: #fee2e2; color: #991b1b; }
+
+/* ===== Dialog / Modal ===== */
+dialog {
+  width: min(820px, 96vw);
+  max-height: 92vh;
+  border: none;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 20px 50px rgba(0,0,0,.25);
+  padding: 0;
+  overflow: hidden;
+}
+dialog::backdrop { background: rgba(15,20,30,.55); backdrop-filter: blur(3px); }
+.dlg-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: color-mix(in srgb, var(--primary) 6%, var(--card));
+}
+.dlg-header h3 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+.dlg-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  max-height: calc(92vh - 140px);
+}
+.dlg-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  background: color-mix(in srgb, var(--bg) 50%, var(--card));
+}
+
+/* ===== Form seções ===== */
+.section {
+  margin-bottom: 18px;
+}
+.section-title {
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--primary);
+  margin: 0 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.f {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 500;
+}
+label.full { grid-column: 1 / -1; }
+label.row {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: .9rem;
+  color: var(--text);
+}
+
+/* ===== Peças ===== */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.peca {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  border-bottom: 3px solid var(--primary);
+  transition: .15s;
+}
+.peca:hover { box-shadow: 0 4px 14px rgba(0,0,0,.1); }
+.peca b { display: block; margin: 4px 0; font-size: .95rem; }
+.peca small { color: var(--muted); font-size: .78rem; }
+.peca .meta { color: var(--muted); font-size: .82rem; margin: 6px 0; }
+.peca button { margin-top: 8px; margin-right: 6px; }
+.peca-editor {
+  display: grid;
+  grid-template-columns: 1fr 2fr 80px 100px auto;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 8px;
+  background: color-mix(in srgb, var(--bg) 70%, var(--card));
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.peca-editor input { width: 100%; padding: 6px 8px; }
+@media (max-width: 700px) {
+  .peca-editor { grid-template-columns: 1fr 1fr; }
+}
+
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}
+.empty b { display: block; font-size: 1.1rem; margin-bottom: 6px; color: var(--text); }
+
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Controle de Devoluções <span>HDI · Yelum · Outras</span></h1>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);margin:0">
+      Operador:
+      <select id="operador" style="min-width:120px">
+        <option value="">—</option>
+        <option>Richard</option>
+        <option>Hernane</option>
+        <option>Outro</option>
+      </select>
+    </label>
+    <small id="info"></small>
+  </div>
+</header>
+
+<main>
+  <nav class="abas" id="abas"></nav>
+
+  <section id="vPecas" hidden></section>
+  <section id="vNotas" hidden></section>
+
+  <div id="vLista">
+    <div class="cards" id="cards"></div>
+
+    <div class="bar">
+      <input id="q" placeholder="Buscar sinistro, pedido, placa, oficina, peça…">
+      <select id="fs"></select>
+      <select id="fp"></select>
+      <button class="btn-primary" id="novo">+ Nova devolução</button>
+      <button class="btn-accent" id="pedido">Importar pedido</button>
+      <button class="btn-ghost" id="imp">Carregar dados</button>
+      <button class="btn-ghost" id="exp">Backup JSON</button>
+      <button class="btn-ghost" id="csv">Exportar CSV</button>
+      <input type="file" id="file" accept=".json" hidden>
+    </div>
+
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Alerta</th>
+            <th>Seguradora</th>
+            <th>Sinistro</th>
+            <th>Pedido</th>
+            <th>Placa</th>
+            <th>Oficina</th>
+            <th>Processo</th>
+            <th>Próxima ação</th>
+            <th>Por</th>
+            <th>Data</th>
+            <th>Valor</th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- Modal Nota de retorno -->
+<dialog id="dn">
+  <form method="dialog" id="fn">
+    <div class="dlg-header">
+      <h3>Nota de retorno (devolução)</h3>
+    </div>
+    <div class="dlg-body">
+      <p id="ninfo" style="margin:0 0 14px;color:var(--muted)"></p>
+      <div class="f">
+        <label>Número da nota <input name="nfDev" required></label>
+        <label>Data de emissão <input name="nfData" type="date"></label>
+        <label>Valor da nota (R$) <input name="nfValor" placeholder="0,00"></label>
+      </div>
+      <p style="margin-top:16px">
+        <label class="row"><input type="checkbox" name="fim"> Processo finalizado — mover para Arquivados</label>
+      </p>
+    </div>
+    <div class="dlg-footer">
+      <button class="btn-ghost" value="no" formnovalidate>Cancelar</button>
+      <button class="btn-primary" value="ok">Salvar nota</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Modal Devolução -->
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <div class="dlg-header">
+      <h3 id="dlgTitle">Devolução</h3>
+    </div>
+    <div class="dlg-body">
+      <div id="campos"></div>
+    </div>
+    <div class="dlg-footer">
+      <button class="btn-danger" value="del" formnovalidate>Excluir</button>
+      <div style="flex:1"></div>
+      <button class="btn-ghost" value="no" formnovalidate>Fechar</button>
+      <button class="btn-primary" value="ok">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Modal Importar -->
+<dialog id="di">
+  <div class="dlg-header">
+    <h3>Importar pedido do portal</h3>
+  </div>
+  <div class="dlg-body">
+    <p style="margin:0 0 10px;color:var(--muted)">
+      Cole aqui o texto de:
+      <br>• <b>Portal HDI</b> (lista ou ficha) — Ctrl+A + Ctrl+C
+      <br>• <b>Documento de Devolução HDI</b> (PDF impresso) — selecione todo o texto e copie
+      <br>• <b>Portal Yelum / Audaparts</b> — Ctrl+A + Ctrl+C na ficha do pedido
+    </p>
+    <textarea id="colado" rows="11" style="width:100%;resize:vertical"></textarea>
+    <div class="bar" style="margin-top:12px">
+      <select id="sp" style="flex:1"></select>
+    </div>
+  </div>
+  <div class="dlg-footer">
+    <button class="btn-ghost" onclick="di.close()">Cancelar</button>
+    <button class="btn-primary" id="ler">Ler e preencher</button>
+  </div>
+</dialog>
+
+<script>
+const SEG = ['HDI','Yelum','Bradesco','Mapfre','SURA','Outra'];
+const USUARIOS = ['Richard','Hernane','Outro'];
+const PROC = [
+  'Aguardando contato',
+  'Contato realizado',
+  'Aguardando decisão',
+  'Aguardando NF',
+  'Aguardando ação financeira',
+  'Reativada',
+  'Perdida',
+  'Finalizado',
+  'Cancelado'
+];
+
+const CAMPOS = [
+  // Dados principais
+  ['seguradora','Seguradora',SEG],
+  ['sinistro','Sinistro'],
+  ['pedido','Pedido'],
+  ['placa','Placa'],
+  ['oficina','Oficina / Local de retirada'],
+  ['cidade','Cidade / UF'],
+  ['data','Data da devolução','date'],
+  ['portal','Status no portal',[
+    '','Sem NF de Venda Associada','Com NF de Venda Associada',
+    'Incluir NF de Devolução','Aguardando NF de Devolução',
+    'Devolvido Sem Nota','Concluído'
+  ]],
+  ['portalPor','Quem atualizou o portal',['',...USUARIOS]],
+  // Contato
+  ['contato','Contato feito?',['Não','Sim']],
+  ['dataContato','Data do contato','date'],
+  ['respContato','Quem contatou',['',...USUARIOS]],
+  ['obsContato','Observações do contato','area'],
+  // Processo
+  ['reativar','Reativar peça?',['Em análise','Sim','Não']],
+  ['status','Status do processo',PROC],
+  ['acao','Próxima ação'],
+  ['dataAcao','Data da próxima ação','date'],
+  ['resp','Responsável pelo acompanhamento',['',...USUARIOS]],
+  ['atualizadoPor','Última alteração por',['',...USUARIOS]],
+  // Financeiro / NF
+  ['nfVenda','NF de venda'],
+  ['nfEmitida','NF devolução emitida?',['Não','Sim']],
+  ['nfDev','Nº NF devolução'],
+  ['nfData','Data da NF devolução','date'],
+  ['nfValor','Valor da NF devolução (R$)'],
+  ['valor','Valor líquido (R$)','number'],
+  ['financeiro','Ação financeira'],
+  // Peças e obs
+  ['pecas','Peças','area'],
+  ['obs','Observações gerais','area']
+];
+
+const SECTIONS = {
+  'Dados principais': ['seguradora','sinistro','pedido','placa','oficina','cidade','data','portal','portalPor'],
+  'Contato com a oficina': ['contato','dataContato','respContato','obsContato'],
+  'Processo e follow-up': ['reativar','status','acao','dataAcao','resp','atualizadoPor'],
+  'Financeiro e NF': ['nfVenda','nfEmitida','nfDev','nfData','nfValor','valor','financeiro'],
+  'Peças': ['pecas'],
+  'Observações': ['obs']
+};
+
+const $ = id => document.getElementById(id);
+const KEY = 'devolucoes-v2';
+const KEY_OP = 'devolucoes-operador';
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = s => {
+  s = String(s ?? '').replace(/[R$\s]/g,'');
+  if (s.includes(',')) s = s.replace(/\./g,'').replace(',','.');
+  return +s || 0;
+};
+const valor = d => num(d.valor) || String(d.pecas||'').split('\n').reduce((t,l) => {
+  const p = l.split(';');
+  return t + num(p[2]) * num(p[3]);
+}, 0);
+const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const br = s => s ? s.split('-').reverse().join('/') : '';
+const hoje = () => new Date().toLocaleDateString('sv');
+const aberto = d => !['Finalizado','Cancelado'].includes(d.status);
+const alerta = d => {
+  if (!aberto(d)) return ['Encerrado','gray'];
+  if (!d.dataAcao) return ['Sem data','y'];
+  if (d.dataAcao < hoje()) return ['Atrasado','r'];
+  if (d.dataAcao === hoje()) return ['Hoje','y'];
+  return ['No prazo','g'];
+};
+const statusClass = s => 'st-' + (s||'').toLowerCase()
+  .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+
+const FILTROS = {
+  'Em aberto': aberto,
+  'Sem contato': d => aberto(d) && d.contato !== 'Sim',
+  'Aguardando decisão': d => d.status === 'Aguardando decisão',
+  'Atrasadas': d => alerta(d)[0] === 'Atrasado',
+  'Para hoje': d => alerta(d)[0] === 'Hoje'
+};
+
+let dados = [], filtro = 'Em aberto', atual = null, travado = false, aba = 'Em andamento', nota = null;
+
+try {
+  dados = JSON.parse(localStorage.getItem(KEY)) || [];
+} catch(e) {
+  travado = true;
+  alert('Não consegui ler os dados salvos. Nada será sobrescrito.');
+}
+
+// Operador atual (quem está usando o sistema)
+const opSalvo = localStorage.getItem(KEY_OP) || '';
+if (opSalvo) {
+  const sel = document.getElementById('operador');
+  if (sel) sel.value = opSalvo;
+}
+document.getElementById('operador')?.addEventListener('change', e => {
+  localStorage.setItem(KEY_OP, e.target.value);
+});
+const operadorAtual = () => document.getElementById('operador')?.value || '';
+
+function salvar() {
+  if (!travado) {
+    try { localStorage.setItem(KEY, JSON.stringify(dados)); }
+    catch(e) { alert('Não foi possível salvar. Faça um backup agora.'); }
+  }
+  draw();
+}
+
+function draw() {
+  // Cards
+  $('cards').innerHTML = Object.entries(FILTROS).map(([n,f]) => {
+    const l = dados.filter(f);
+    return `<button class="card ${n===filtro?'on':''}" data-f="${n}">
+      ${n}<b>${l.length}</b><small>${brl(l.reduce((t,d)=>t+valor(d),0))}</small>
+    </button>`;
+  }).join('');
+
+  const q = $('q').value.toLowerCase();
+  const lista = dados.filter(d => {
+    const matchAba = aba === 'Arquivados' ? !aberto(d) : aberto(d) && FILTROS[filtro](d);
+    const matchSeg = !$('fs').value || d.seguradora === $('fs').value;
+    const matchSt  = !$('fp').value || d.status === $('fp').value;
+    const matchQ   = Object.values(d).join(' ').toLowerCase().includes(q);
+    return matchAba && matchSeg && matchSt && matchQ;
+  }).sort((a,b) => (a.dataAcao || '9').localeCompare(b.dataAcao || '9'));
+
+  $('tb').innerHTML = lista.map(d => {
+    const [a,c] = alerta(d);
+    const por = d.atualizadoPor || d.portalPor || d.resp || '—';
+    return `<tr data-id="${esc(d.id)}" tabindex="0">
+      <td><span class="tag ${c}">${a}</span></td>
+      <td>${esc(d.seguradora)}</td>
+      <td>${esc(d.sinistro)}</td>
+      <td>${esc(d.pedido)}</td>
+      <td>${esc(d.placa)}</td>
+      <td>${esc(d.oficina)}</td>
+      <td><span class="status-badge ${statusClass(d.status)}">${esc(d.status)}</span></td>
+      <td>${esc(d.acao)}</td>
+      <td>${esc(por)}</td>
+      <td>${br(d.dataAcao)}</td>
+      <td>${brl(valor(d))}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="11"><div class="empty"><b>Nenhuma devolução aqui</b>Use “+ Nova devolução” ou “Importar pedido”</div></td></tr>`;
+
+  $('info').textContent = `${dados.length} devoluções salvas neste navegador · Faça backup com frequência`;
+  abasDraw();
+}
+
+function abrir(d) {
+  atual = d;
+  $('dlgTitle').textContent = d.pedido ? `Pedido ${d.pedido}` : 'Nova devolução';
+
+  let html = '';
+  for (const [sec, keys] of Object.entries(SECTIONS)) {
+    html += `<div class="section"><div class="section-title">${sec}</div><div class="f">`;
+    for (const k of keys) {
+      const campo = CAMPOS.find(c => c[0] === k);
+      if (!campo) continue;
+      const [, nome, tipo] = campo;
+      const v = esc(d[k]);
+
+      if (k === 'pecas') {
+        html += `<div class="full">
+          <textarea name="pecas" hidden>${v}</textarea>
+          <div id="ed"></div>
+          <button type="button" class="btn-ghost" id="mais" style="margin-top:8px">+ Adicionar peça</button>
+        </div>`;
+      } else if (Array.isArray(tipo)) {
+        html += `<label>${nome}<select name="${k}">${tipo.map(o =>
+          `<option ${o === d[k] ? 'selected' : ''}>${o}</option>`
+        ).join('')}</select></label>`;
+      } else if (tipo === 'area') {
+        html += `<label class="full">${nome}<textarea name="${k}" rows="3">${v}</textarea></label>`;
+      } else {
+        html += `<label>${nome}<input name="${k}" type="${tipo==='date'?'date':'text'}" value="${v}"></label>`;
+      }
+    }
+    html += `</div></div>`;
+  }
+  $('campos').innerHTML = html;
+  editor(d.pecas);
+  $('dlg').returnValue = '';
+  $('dlg').showModal();
+}
+
+$('dlg').onclose = () => {
+  const a = $('dlg').returnValue;
+  const i = dados.findIndex(d => d.id === atual.id);
+  if (a === 'ok') {
+    const n = { ...atual, ...Object.fromEntries(new FormData($('form'))) };
+    const op = operadorAtual();
+    // Se o operador está selecionado, registra quem fez a última alteração
+    if (op) n.atualizadoPor = op;
+    // Se preencheu "quem atualizou o portal" vazio e tem operador, sugere
+    if (op && !n.portalPor) n.portalPor = op;
+    if (i < 0) dados.push(n); else dados[i] = n;
+    salvar();
+  }
+  if (a === 'del' && i >= 0 && confirm('Excluir esta devolução permanentemente?')) {
+    dados.splice(i, 1);
+    salvar();
+  }
+};
+
+$('novo').onclick = () => {
+  const op = operadorAtual();
+  abrir({
+    id: 'D' + Date.now(),
+    status: PROC[0],
+    contato: 'Não',
+    reativar: 'Em análise',
+    nfEmitida: 'Não',
+    resp: op || '',
+    atualizadoPor: op || '',
+    portalPor: op || '',
+    respContato: op || ''
+  });
+};
+
+$('tb').onclick = e => {
+  const r = e.target.closest('tr[data-id]');
+  if (r) abrir(dados.find(d => d.id === r.dataset.id));
+};
+$('tb').onkeydown = e => { if (e.key === 'Enter') $('tb').onclick(e); };
+
+$('cards').onclick = e => {
+  const b = e.target.closest('[data-f]');
+  if (b) { filtro = b.dataset.f; draw(); }
+};
+
+const baixar = (n, t) => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([t]));
+  a.download = n;
+  a.click();
+};
+
+$('exp').onclick = () => baixar(`backup_devolucoes_${hoje()}.json`, JSON.stringify(dados, null, 2));
+$('csv').onclick = () => {
+  const header = CAMPOS.map(c => c[1]);
+  const rows = dados.map(d => CAMPOS.map(c => d[c[0]]));
+  const csv = '\ufeff' + [header, ...rows].map(l =>
+    l.map(v => {
+      v = String(v ?? '');
+      if (/^[=+\-@]/.test(v) || /^\d{12,}$/.test(v)) v = "'" + v;
+      return `"${v.replace(/"/g,'""')}"`;
+    }).join(';')
+  ).join('\r\n');
+  baixar('devolucoes.csv', csv);
+};
+
+$('imp').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  try {
+    const n = JSON.parse(await e.target.files[0].text());
+    if (!Array.isArray(n) || !n.every(d => d && d.id)) throw 0;
+    const m = new Map(dados.map(d => [d.id, d]));
+    if (n.some(d => m.has(d.id)) && !confirm('Há registros já existentes. Substituir pelos do arquivo?')) return;
+    n.forEach(d => m.set(d.id, d));
+    dados = [...m.values()];
+    salvar();
+  } catch {
+    alert('Arquivo inválido.');
+  }
+  e.target.value = '';
+};
+
+$('fs').innerHTML = '<option value="">Todas as seguradoras</option>' + SEG.map(s => `<option>${s}</option>`).join('');
+$('fp').innerHTML = '<option value="">Todos os status</option>' + PROC.map(s => `<option>${s}</option>`).join('');
+
+/* ===== Importação inteligente ===== */
+function lerTexto(t) {
+  t = t.replace(/\r/g,'').replace(/\u00a0/g,' ');
+  const iso = d => d ? d.split('/').reverse().join('-') : '';
+  const limpa = s => (s || '').replace(/\s+/g,' ').trim();
+
+  // ===== 1. Documento de Devolução HDI (PDF – 1 linha ou várias) =====
+  if (/Sinistro\s*:/i.test(t) && /Pedido\s*:/i.test(t) && (/Local de Retirada/i.test(t) || /Valor Nota/i.test(t) || /Nome Fantasia/i.test(t) || /DEVOLU[CÇ][OÕ]ES/i.test(t))) {
+    const dig = (label, re) => {
+      const m = t.match(new RegExp(label + '\\s*:\\s*' + re, 'i'));
+      return m ? limpa(m[1]) : '';
+    };
+
+    const sinistro = dig('Sinistro', '(\\d{10,})');
+    const pedido   = dig('Pedido', '(20\\d{8,16})');
+    const placa    = dig('Placa', '([A-Z]{3}\\s?\\d[A-Z0-9]\\d{2})');
+    const nfVenda  = dig('N[uú]mero\\s+Nota', '([\\d.]+)');
+    const valor    = dig('Valor\\s+Nota', 'R\\$\\s*([\\d.,]+)');
+    const dataApr  = (t.match(/Data\s*:\s*(\d{2}\/\d{2}\/\d{4})/i) || [])[1] || '';
+
+    // Oficina
+    let oficina = dig('Nome\\s+Fantasia', '(.+?)(?=\\s+(?:Fax|E-mail|Endere[cç]o|Contato|CEP|Bairro|CNPJ|Cidade|Telefone)\\b|$)');
+    if (!oficina) {
+      const bloco = t.match(/Local de Retirada[\s\S]{0,150}?Raz[aã]o\s+Social\s*:\s*(.+?)(?=\s+(?:Telefone|Nome|Endere|CEP|E-mail)\b|$)/i);
+      oficina = bloco ? limpa(bloco[1]) : '';
+    }
+    oficina = oficina
+      .replace(/\s+[\d./-]{11,18}\s*$/, '')
+      .replace(/\s+(Fax|E-mail|Contato|Telefone)\s*:?\s*$/i, '')
+      .trim();
+
+    // Cidade/UF
+    let cidade = '';
+    const trechoLocal = (t.match(/Local de Retirada[\s\S]{0,700}/i) || [t])[0];
+    const cidM = trechoLocal.match(/Cidade\s*:\s*([A-Za-zÀ-ú\s]+?)(?=\s+(?:Inscri|UF|Dados|Ve[ií]culo|CEP|Bairro|Raz[aã]o)\b|$)/i);
+    const ufM  = trechoLocal.match(/\bUF\s*:\s*([A-Z]{2})\b/);
+    if (cidM) cidade = limpa(cidM[1]) + (ufM ? '/' + ufM[1] : '');
+
+    // Peças – funciona com texto em uma linha só
+    const pecas = [];
+    const rePeca = /(\d{5,10})\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-ZÁÉÍÓÚÂÊÔÃÕÇa-záéíóúâêôãõç0-9\s\/\-\.]{2,55}?)\s+(\d{1,3})\s+R\$\s*[\d.,]+\s+R\$\s*[\d.,]+\s+[\d.,]+\s*%\s+R\$\s*[\d.,]+\s+R\$\s*([\d.,]+)(?:\s+\d{2}\/\d{2}\/\d{4})?/g;
+    let m;
+    while ((m = rePeca.exec(t)) !== null) {
+      const desc = limpa(m[2]);
+      if (/total|part\s*number|descri[cç]|bruto|l[ií]quido|jorlan/i.test(desc)) continue;
+      pecas.push([m[1], desc, m[3], m[4]].join('; '));
+    }
+    if (!pecas.length) {
+      const re2 = /(\d{5,10})\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-ZÁÉÍÓÚÂÊÔÃÕÇa-záéíóúâêôãõç0-9\s\/\-\.]{3,50}?)\s+(\d{1,3})\s+R\$/g;
+      while ((m = re2.exec(t)) !== null) {
+        const desc = limpa(m[2]);
+        if (/total|part\s*number|descri|bruto|l[ií]quido|jorlan/i.test(desc)) continue;
+        const trecho = t.slice(m.index, m.index + 200);
+        const vals = [...trecho.matchAll(/R\$\s*([\d.,]+)/g)].map(x => x[1]);
+        const valLiq = vals.length >= 2 ? vals[vals.length - 1] : (vals[0] || '');
+        pecas.push([m[1], desc, m[3], valLiq].join('; '));
+      }
+    }
+
+    let obs = '';
+    const obsMatch = t.match(/Observa[cç][oõ]es\s+(.+)/i);
+    if (obsMatch) obs = limpa(obsMatch[1]).slice(0, 400);
+
+    if (sinistro || pedido) {
+      return [{
+        seguradora: 'HDI',
+        sinistro,
+        pedido,
+        placa: (placa || '').replace(/\s/g, ''),
+        oficina: limpa(oficina),
+        cidade: limpa(cidade),
+        nfVenda: (nfVenda || '').replace(/\./g, ''),
+        valor,
+        data: iso(dataApr),
+        portal: 'Aguardando NF de Devolução',
+        pecas: pecas.join('\n'),
+        obs: obs || undefined
+      }];
+    }
+  }
+
+  // ===== 2. HDI lista (tabela do portal) =====
+  const hdi = [...t.matchAll(/\b(\d{12,})\s+(20\d{8,16})\s+(\d{5,9})\s+\d{1,3}\s+R\$\s*([\d.,]+)\s+\d\d\/\d\d\/\d{4}\s+[\d:]+\s+(\d\d\/\d\d\/\d{4})/g)]
+    .map(m => ({
+      seguradora: 'HDI',
+      sinistro: m[1],
+      pedido: m[2],
+      nfVenda: m[3],
+      valor: m[4],
+      data: iso(m[5])
+    }));
+  if (hdi.length) return hdi;
+
+  // ===== 3. Yelum / Audaparts ficha =====
+  const campo = (r, v) => (t.match(new RegExp(r + '\\s*:?\\s*' + v, 'i')) || [])[1]?.trim() || '';
+  const d = {
+    pedido: campo('N[úu]mero\\/Data Pedido', '(\\d+)'),
+    sinistro: campo('N[úu]mero Sinistro', '([\\d.]{5,})'),
+    oficina: campo('Local de Entrega', '([^\\t\\n]+)'),
+    placa: campo('Placa(?: do Ve[íi]culo)?', '([A-Z]{3}-?\\d[A-Z0-9]\\d{2})\\b')
+  };
+  const origem = campo('Empresa de Origem', '([^\\t\\n]+)');
+  d.seguradora = ['Yelum','Bradesco','Mapfre','SURA','HDI'].find(s => new RegExp('\\b'+s,'i').test(origem)) || '';
+  if (origem) d.obs = 'Origem: ' + origem;
+  if (/Devolvido Sem Nota/i.test(t)) d.portal = 'Devolvido Sem Nota';
+
+  const pecasY = [...t.matchAll(/^[ \t]*([A-Z0-9-]{5,})[ \t\n]+[^\t\n]+?[ \t\n]+(?:Sim|Não)[ \t\n]+([^\t\n]+?)[ \t\n]+\d+[ \t\n]+\d+[ \t\n]+\d+[ \t\n]+(\d+)[ \t\n]+R\$\s*[\d.,]+[ \t\n]+[\d.,]+\s*%[^\n\t]*?[ \t\n]+R\$\s*([\d.,]+)/gm)]
+    .filter(m => +m[3] > 0);
+  if (pecasY.length) d.pecas = pecasY.map(m => [m[1], m[2], m[3], m[4]].join('; ')).join('\n');
+
+  return (d.pedido || d.sinistro) ? [d] : [];
+}
+
+$('ler').onclick = () => {
+  const l = lerTexto($('colado').value);
+  if (!l.length) return alert('Não reconheci o pedido. Copie a tela inteira (Ctrl+A, Ctrl+C) e tente de novo.');
+
+  const op = operadorAtual();
+  const prontos = l.map((n, i) => {
+    if ($('sp').value) n.portal = $('sp').value;
+    const old = dados.find(d => d.pedido === n.pedido && (!n.nfVenda || d.nfVenda === n.nfVenda));
+    const r = { ...(old || {
+      id: 'D' + Date.now() + '-' + i,
+      status: PROC[0],
+      contato: 'Não',
+      reativar: 'Em análise',
+      nfEmitida: 'Não',
+      resp: op,
+      atualizadoPor: op,
+      portalPor: op
+    }) };
+    // Preenche campos vazios; peças, valor e dados principais sempre atualizam se vierem no import
+    const forcar = ['pecas','valor','sinistro','placa','oficina','cidade','nfVenda','data'];
+    for (const k in n) {
+      if (!n[k]) continue;
+      if (!r[k] || forcar.includes(k)) r[k] = n[k];
+    }
+    if (old && n.portal) r.portal = n.portal;
+    if (op) r.atualizadoPor = op;
+    return r;
+  });
+
+  $('di').close();
+  if (prontos.length === 1) return abrir(prontos[0]);
+  if (!confirm(`Encontrei ${prontos.length} devoluções. Importar?\nAs já cadastradas só recebem o que estiver faltando.`)) return;
+  prontos.forEach(r => {
+    const i = dados.findIndex(d => d.id === r.id);
+    if (i < 0) dados.push(r); else dados[i] = r;
+  });
+  salvar();
+};
+
+$('pedido').onclick = () => {
+  $('colado').value = '';
+  $('sp').innerHTML = CAMPOS.find(c => c[0] === 'portal')[2]
+    .map(o => `<option value="${o}">${o || 'Status no portal (automático)'}</option>`).join('');
+  $('di').showModal();
+};
+
+/* ===== Editor de peças ===== */
+const linhas = t => String(t || '').split('\n').filter(l => l.trim()).map(l => l.split(';').map(x => x.trim()));
+
+function editor(t) {
+  const box = $('ed');
+  if (!box) return;
+  const grava = () => {
+    $('form').elements.pecas.value = [...box.querySelectorAll('.peca-editor')].map(c =>
+      [...c.querySelectorAll('input')].map(i => i.value.replace(/;/g,',').trim())
+    ).filter(v => v.some(x => x)).map(v => v.join('; ')).join('\n');
+  };
+  const add = (p = []) => {
+    const c = document.createElement('div');
+    c.className = 'peca-editor';
+    c.innerHTML = `
+      <input placeholder="Partnumber" value="${esc(p[0]||'')}" aria-label="Partnumber">
+      <input placeholder="Descrição" value="${esc(p[1]||'')}" aria-label="Descrição">
+      <input placeholder="Qtde" value="${esc(p[2]||'')}" aria-label="Quantidade">
+      <input placeholder="Valor un." value="${esc(p[3]||'')}" aria-label="Valor unitário">
+      <button type="button" class="btn-danger" style="padding:6px 10px">✕</button>`;
+    c.oninput = grava;
+    c.querySelector('button').onclick = () => { c.remove(); grava(); };
+    box.append(c);
+  };
+  box.innerHTML = '';
+  const list = linhas(t);
+  if (list.length) list.forEach(add); else add([]);
+  $('mais').onclick = () => add([]);
+}
+
+/* ===== Abas ===== */
+const ref = d => `${esc(d.seguradora)} · Pedido ${esc(d.pedido)}<br><small>Sinistro ${esc(d.sinistro)}</small>`;
+const botoes = d => `<button class="btn-ghost" data-ver="${esc(d.id)}">Abrir ficha</button>`;
+
+function abasDraw() {
+  const abertos = dados.filter(aberto);
+  const pecas = abertos.flatMap(d => linhas(d.pecas).map(p => ({d, p})));
+  const sem = abertos.filter(d => !d.nfDev);
+  const com = abertos.filter(d => d.nfDev);
+  const n = {
+    'Em andamento': abertos.length,
+    'Peças': pecas.length,
+    'Notas de retorno': sem.length,
+    'Arquivados': dados.length - abertos.length
+  };
+
+  $('abas').innerHTML = Object.entries(n).map(([k,v]) =>
+    `<button class="${k===aba?'on':''}" data-aba="${k}">${k} (${v})</button>`
+  ).join('');
+
+  $('vPecas').hidden = aba !== 'Peças';
+  $('vNotas').hidden = aba !== 'Notas de retorno';
+  $('vLista').hidden = !['Em andamento','Arquivados'].includes(aba);
+  $('cards').hidden = aba === 'Arquivados';
+
+  // Aba Peças
+  $('vPecas').innerHTML = `
+    <input id="qp" placeholder="Buscar peça, pedido, sinistro…" style="margin-bottom:12px;width:100%;max-width:360px">
+    <div class="grid">${pecas.map(({d,p}) => `
+      <div class="peca">
+        <small>${esc(p[0])}</small>
+        <b>${esc(p[1])}</b>
+        <div class="meta">Qtde ${esc(p[2])} · ${brl(num(p[3]))} cada</div>
+        <div class="meta">${ref(d)}<br>Reativar: <b>${esc(d.reativar)}</b></div>
+        ${botoes(d)}
+      </div>`).join('') || '<div class="empty"><b>Nenhuma peça lançada</b>Abra uma ficha e use “+ Adicionar peça”</div>'}
+    </div>`;
+  const qp = $('qp');
+  if (qp) qp.oninput = () => {
+    const t = qp.value.toLowerCase();
+    document.querySelectorAll('#vPecas .peca').forEach(c => c.hidden = !c.textContent.toLowerCase().includes(t));
+  };
+
+  // Aba Notas
+  const card = d => `
+    <div class="peca">
+      ${ref(d)}
+      <b style="margin:8px 0">${d.nfDev ? 'NF ' + esc(d.nfDev) + (d.nfData ? ' · ' + br(d.nfData) : '') : brl(valor(d))}</b>
+      <div>
+        <button class="btn-primary" data-nota="${esc(d.id)}">${d.nfDev ? 'Editar nota / arquivar' : 'Incluir nota'}</button>
+        ${botoes(d)}
+      </div>
+    </div>`;
+  $('vNotas').innerHTML = `
+    <h3 style="margin:0 0 10px;font-size:1rem">Sem nota de retorno (${sem.length})</h3>
+    <div class="grid">${sem.map(card).join('') || '<div class="empty">Nenhuma pendência de nota</div>'}</div>
+    <h3 style="margin:20px 0 10px;font-size:1rem">Com nota, ainda em aberto (${com.length})</h3>
+    <div class="grid">${com.map(card).join('') || '<div class="empty">Nenhuma</div>'}</div>`;
+}
+
+$('abas').onclick = e => {
+  const b = e.target.closest('[data-aba]');
+  if (b) { aba = b.dataset.aba; filtro = 'Em aberto'; draw(); }
+};
+
+document.querySelector('main').addEventListener('click', e => {
+  const v = e.target.closest('[data-ver]');
+  const n = e.target.closest('[data-nota]');
+  if (v) abrir(dados.find(d => d.id === v.dataset.ver));
+  if (n) {
+    nota = dados.find(d => d.id === n.dataset.nota);
+    $('fn').reset();
+    for (const k of ['nfDev','nfData','nfValor']) $('fn').elements[k].value = nota[k] || '';
+    $('ninfo').textContent = `${nota.seguradora} · Pedido ${nota.pedido} · Sinistro ${nota.sinistro || '—'}`;
+    $('dn').returnValue = '';
+    $('dn').showModal();
+  }
+});
+
+$('dn').onclose = () => {
+  if ($('dn').returnValue !== 'ok') return;
+  const { fim, ...f } = Object.fromEntries(new FormData($('fn')));
+  Object.assign(nota, f, { nfEmitida: 'Sim' });
+  if (fim) nota.status = 'Finalizado';
+  salvar();
+};
+
+$('q').oninput = $('fs').onchange = $('fp').onchange = draw;
+draw();
+</script>
+</body>
+</html>
